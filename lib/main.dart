@@ -7,9 +7,7 @@ void main() {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: GoButtonScreen(),
-    );
+    return GoButtonScreen();
   }
 }
 
@@ -19,40 +17,52 @@ class GoButtonScreen extends StatefulWidget {
 }
 
 class _GoButtonScreenState extends State<GoButtonScreen> {
-  String _text = "Drück mich!";
-
-  // Funktion aus Aufgabe 2
-  String repeatText(String input) {
-    return input + input + input;
-  }
-
-  void _onButtonPressed() {
-    setState(() {
-      _text = repeatText("Go");
-    });
-  }
+  bool _isLoading = false;
+  String _result = '';
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Button Demo")),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _text,
-              style: TextStyle(fontSize: 32),
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _onButtonPressed,
-              child: Text("Los!"),
-            ),
-          ],
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (_isLoading)
+                const CircularProgressIndicator()
+              else if (_result.isNotEmpty)
+                Text(_result)
+              else
+                const Text(""),
+
+              const SizedBox(height: 20),
+
+              ElevatedButton(
+                onPressed: () async {
+                  setState(() {
+                    _isLoading = true;
+                  });
+
+                  final res = await repeat("Go");
+
+                  setState(() {
+                    _result = res;
+                    _isLoading = false;
+                  });
+                },
+                child: const Text('Go'),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+//Funktion aus Ausgabe 2
+Future<String> repeat(String input) async {
+  await Future.delayed(const Duration(seconds: 3));
+  return input + input + input;
+}
